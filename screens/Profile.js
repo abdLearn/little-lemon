@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import {
   Alert,
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -15,6 +14,8 @@ import { Checkbox } from 'expo-checkbox';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Avatar from '../components/Avatar';
+import Header from '../components/Header';
+import { typography } from '../utils/typography';
 import {
   formatPhone,
   isValidEmail,
@@ -43,7 +44,7 @@ function Field({ label, error, ...inputProps }) {
   );
 }
 
-export default function Profile({ profile, onSave, onLogOut }) {
+export default function Profile({ profile, onBack, onSave, onLogOut }) {
   const insets = useSafeAreaInsets();
   const [form, setForm] = useState(profile);
 
@@ -103,28 +104,7 @@ export default function Profile({ profile, onSave, onLogOut }) {
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <Pressable
-          style={styles.backButton}
-          disabled
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-        >
-          <Text style={styles.backArrow}>←</Text>
-        </Pressable>
-        <Image
-          source={require('../assets/Logo.png')}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel="Little Lemon logo"
-        />
-        <Avatar
-          uri={profile.avatar}
-          firstName={profile.firstName}
-          lastName={profile.lastName}
-          size={44}
-        />
-      </View>
+      <Header profile={profile} onBack={onBack} />
 
       <ScrollView
         contentContainerStyle={[
@@ -243,34 +223,13 @@ export default function Profile({ profile, onSave, onLogOut }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFFFFF' },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#EDEFEE',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#495E57',
-    opacity: 0.4,
-  },
-  backArrow: { fontSize: 20, color: '#FFFFFF' },
-  logo: { width: 185, height: 40 },
   content: { padding: 20 },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    ...typography.sectionTitle,
     color: '#333333',
     marginBottom: 12,
   },
-  label: { fontSize: 14, color: '#495E57', marginBottom: 6 },
+  label: { ...typography.highlight, color: '#495E57', marginBottom: 6 },
   avatarRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -279,23 +238,23 @@ const styles = StyleSheet.create({
   },
   field: { marginBottom: 18 },
   input: {
+    ...typography.input,
     height: 46,
     borderWidth: 1,
     borderColor: '#B8C0BD',
     borderRadius: 8,
     paddingHorizontal: 12,
-    fontSize: 16,
     color: '#333333',
   },
   inputError: { borderColor: '#B3261E' },
-  error: { marginTop: 4, fontSize: 13, color: '#B3261E' },
+  error: { ...typography.paragraph, marginTop: 4, color: '#B3261E' },
   checkboxRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     paddingVertical: 10,
   },
-  checkboxLabel: { fontSize: 16, color: '#333333' },
+  checkboxLabel: { ...typography.paragraph, color: '#333333' },
   button: {
     alignItems: 'center',
     paddingVertical: 12,
@@ -304,16 +263,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   primaryButton: { backgroundColor: '#495E57', borderColor: '#495E57' },
-  primaryButtonText: { fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' },
+  primaryButtonText: { ...typography.button, color: '#FFFFFF' },
   secondaryButton: { borderColor: '#495E57' },
-  secondaryButtonText: { fontSize: 16, color: '#495E57' },
+  secondaryButtonText: { ...typography.button, color: '#495E57' },
   buttonDisabled: { opacity: 0.4 },
   logOutButton: {
     marginTop: 20,
     backgroundColor: '#F4CE14',
     borderColor: '#D9A900',
   },
-  logOutText: { fontSize: 16, fontWeight: 'bold', color: '#333333' },
+  logOutText: { ...typography.button, color: '#333333' },
   actions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
