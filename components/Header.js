@@ -1,6 +1,15 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Avatar from './Avatar';
+
+function BackArrow() {
+  return (
+    <View style={styles.arrow}>
+      <View style={styles.arrowLine} />
+      <View style={styles.arrowHead} />
+    </View>
+  );
+}
 
 export default function Header({ profile, onBack, onAvatarPress }) {
   const insets = useSafeAreaInsets();
@@ -14,7 +23,7 @@ export default function Header({ profile, onBack, onAvatarPress }) {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Text style={styles.backArrow}>←</Text>
+          <BackArrow />
         </Pressable>
       ) : (
         <View style={styles.spacer} />
@@ -60,7 +69,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#495E57',
   },
-  backArrow: { fontSize: 20, color: '#FFFFFF' },
+  arrow: { width: 18, height: 14 },
+  arrowLine: {
+    position: 'absolute',
+    top: 5.5,
+    left: 2,
+    width: 16,
+    height: 3,
+    borderRadius: 1.5,
+    backgroundColor: '#FFFFFF',
+  },
+  arrowHead: {
+    position: 'absolute',
+    top: 2,
+    left: 2,
+    width: 10,
+    height: 10,
+    borderLeftWidth: 3,
+    borderBottomWidth: 3,
+    borderColor: '#FFFFFF',
+    transform: [{ rotate: '45deg' }],
+  },
   spacer: { width: 44 },
   logo: { width: 185, height: 40 },
 });

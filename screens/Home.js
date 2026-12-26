@@ -8,10 +8,16 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import CategoryList from '../components/CategoryList';
 import Header from '../components/Header';
+import HeroBanner from '../components/HeroBanner';
 import MenuItem from '../components/MenuItem';
+import { filterMenuItems } from '../utils/database';
 import { loadMenu } from '../utils/menu';
 import { typography } from '../utils/typography';
+import useDebounce from '../utils/useDebounce';
+
+const SEARCH_DELAY = 500;
 
 function Separator() {
   return <View style={styles.separator} />;
@@ -21,6 +27,9 @@ export default function Home({ profile, onAvatarPress }) {
   const insets = useSafeAreaInsets();
   const [menu, setMenu] = useState([]);
   const [status, setStatus] = useState('loading');
+  const [query, setQuery] = useState('');
+  const [categories, setCategories] = useState([]);
+  const debouncedQuery = useDebounce(query, SEARCH_DELAY);
 
   const refreshMenu = useCallback(async () => {
     setStatus('loading');
@@ -36,6 +45,35 @@ export default function Home({ profile, onAvatarPress }) {
   useEffect(() => {
     refreshMenu();
   }, [refreshMenu]);
+
+  useEffect(() => {
+    if (status !== 'ready') return undefined;
+    let isCurrent = true;
+
+    const applyFilters = async () => {
+      try {
+        const items = await filterMenuItems({
+          query: debouncedQuery,
+          categories,
+        });
+        if (isCurrent) setMenu(items);
+      } catch (error) {
+        console.warn('Could not filter the menu', error);
+      }
+    };
+
+    applyFilters();
+    return () => {
+      isCurrent = false;
+    };
+  }, [status, debouncedQuery, categories]);
+
+  const toggleCategory = (category) =>
+    setCategories((current) =>
+      current.includes(category)
+        ? current.filter((item) => item !== category)
+        : [...current, category]
+    );
 
   return (
     <View style={styles.container}>
@@ -73,10 +111,17 @@ export default function Home({ profile, onAvatarPress }) {
             />
           )}
           ItemSeparatorComponent={Separator}
-          contentContainerStyle={[
-            styles.list,
-            { paddingBottom: insets.bottom + 16 },
-          ]}
+          ListHeaderComponent={
+            <>
+              <HeroBanner query={query} onChangeQuery={setQuery} />
+              <CategoryList selected={categories} onToggle={toggleCategory} />
+            </>
+          }
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>No dishes found.</Text>
+          }
+          contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+          keyboardShouldPersistTaps="handled"
         />
       )}
     </View>
@@ -85,8 +130,13 @@ export default function Home({ profile, onAvatarPress }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFFFFF' },
-  list: { paddingHorizontal: 20 },
-  separator: { height: 1, backgroundColor: '#EDEFEE' },
+  separator: { height: 1, marginHorizontal: 20, backgroundColor: '#EDEFEE' },
+  emptyText: {
+    ...typography.paragraph,
+    padding: 24,
+    textAlign: 'center',
+    color: '#495E57',
+  },
   message: {
     flex: 1,
     alignItems: 'center',
