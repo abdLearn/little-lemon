@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { typography } from '../utils/typography';
 import { isValidEmail, isValidName } from '../utils/validation';
 
 export default function Onboarding({ onComplete }) {
@@ -95,25 +96,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#CBD2D9',
   },
   title: {
-    fontSize: 24,
+    ...typography.subtitle,
     textAlign: 'center',
     color: '#333333',
     marginBottom: 24,
   },
   label: {
-    fontSize: 20,
+    ...typography.lead,
     textAlign: 'center',
     color: '#333333',
     marginBottom: 8,
   },
   input: {
+    ...typography.input,
     height: 48,
     borderWidth: 2,
     borderColor: '#495E57',
     borderRadius: 8,
     paddingHorizontal: 12,
     marginBottom: 16,
-    fontSize: 18,
     color: '#333333',
   },
   footer: { padding: 30, alignItems: 'flex-end' },
@@ -124,5 +125,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#F4CE14',
   },
   buttonDisabled: { backgroundColor: '#CBD2D9' },
-  buttonText: { fontSize: 20, color: '#495E57' },
+  buttonText: { ...typography.lead, color: '#495E57' },
 });

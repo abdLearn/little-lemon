@@ -1,4 +1,5 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
+import { typography } from '../utils/typography';
 
 export default function Avatar({ uri, firstName, lastName, size }) {
   const shape = { width: size, height: size, borderRadius: size / 2 };
@@ -30,5 +31,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#495E57',
   },
-  initials: { color: '#FFFFFF', fontWeight: 'bold' },
+  initials: { ...typography.button, color: '#FFFFFF' },
 });

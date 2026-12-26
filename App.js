@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import HomeScreen from './screens/Home';
 import OnboardingScreen from './screens/Onboarding';
 import ProfileScreen from './screens/Profile';
 import SplashScreen from './screens/SplashScreen';
@@ -14,10 +16,12 @@ import {
   saveOnboardingCompleted,
   saveProfile,
 } from './utils/storage';
+import { fonts } from './utils/typography';
 
 const Stack = createNativeStackNavigator();
 
 export default function App() {
+  const [fontsLoaded, fontsError] = useFonts(fonts);
   const [isLoading, setIsLoading] = useState(true);
   const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
   const [profile, setProfile] = useState(EMPTY_PROFILE);
@@ -71,7 +75,7 @@ export default function App() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading || (!fontsLoaded && !fontsError)) {
     return <SplashScreen />;
   }
 
@@ -80,15 +84,26 @@ export default function App() {
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {isOnboardingCompleted ? (
-            <Stack.Screen name="Profile">
-              {() => (
-                <ProfileScreen
-                  profile={profile}
-                  onSave={updateProfile}
-                  onLogOut={logOut}
-                />
-              )}
-            </Stack.Screen>
+            <>
+              <Stack.Screen name="Home">
+                {({ navigation }) => (
+                  <HomeScreen
+                    profile={profile}
+                    onAvatarPress={() => navigation.navigate('Profile')}
+                  />
+                )}
+              </Stack.Screen>
+              <Stack.Screen name="Profile">
+                {({ navigation }) => (
+                  <ProfileScreen
+                    profile={profile}
+                    onBack={() => navigation.goBack()}
+                    onSave={updateProfile}
+                    onLogOut={logOut}
+                  />
+                )}
+              </Stack.Screen>
+            </>
           ) : (
             <Stack.Screen name="Onboarding">
               {() => <OnboardingScreen onComplete={completeOnboarding} />}
