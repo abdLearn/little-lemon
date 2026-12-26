@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import {
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function Onboarding() {
+  const insets = useSafeAreaInsets();
+  const [firstName, setFirstName] = useState('');
+  const [email, setEmail] = useState('');
+
+  const isFormValid =
+    NAME_REGEX.test(firstName.trim()) && EMAIL_REGEX.test(email.trim());
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <View style={[styles.header, { paddingTop: insets.top + 15 }]}>
+        <Image
+          source={require('../assets/Logo.png')}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="Little Lemon logo"
+        />
+      </View>
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.body}>
+          <Text style={styles.title}>Let us get to know you</Text>
+          <View>
+            <Text style={styles.label}>First Name</Text>
+            <TextInput
+              style={styles.input}
+              value={firstName}
+              onChangeText={setFirstName}
+              accessibilityLabel="First Name"
+            />
+            <Text style={styles.label}>Email</Text>
+            <TextInput
+              style={styles.input}
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel="Email"
+            />
+          </View>
+        </View>
+
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 30 }]}>
+          <Pressable
+            style={[styles.button, !isFormValid && styles.buttonDisabled]}
+            disabled={!isFormValid}
+            onPress={() => {}}
+            accessibilityRole="button"
+          >
+            <Text style={styles.buttonText}>Next</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#EDEFEE' },
+  header: {
+    paddingBottom: 15,
+    alignItems: 'center',
+    backgroundColor: '#DEE3E9',
+  },
+  logo: { width: 185, height: 40 },
+  scrollContent: { flexGrow: 1 },
+  body: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    paddingVertical: 40,
+    paddingHorizontal: 40,
+    backgroundColor: '#CBD2D9',
+  },
+  title: {
+    fontSize: 24,
+    textAlign: 'center',
+    color: '#333333',
+    marginBottom: 24,
+  },
+  label: {
+    fontSize: 20,
+    textAlign: 'center',
+    color: '#333333',
+    marginBottom: 8,
+  },
+  input: {
+    height: 48,
+    borderWidth: 2,
+    borderColor: '#495E57',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    marginBottom: 16,
+    fontSize: 18,
+    color: '#333333',
+  },
+  footer: { padding: 30, alignItems: 'flex-end' },
+  button: {
+    paddingVertical: 10,
+    paddingHorizontal: 32,
+    borderRadius: 8,
+    backgroundColor: '#F4CE14',
+  },
+  buttonDisabled: { backgroundColor: '#CBD2D9' },
+  buttonText: { fontSize: 20, color: '#495E57' },
+});
