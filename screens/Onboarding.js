@@ -11,17 +11,14 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-
-const NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$/;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { isValidEmail, isValidName } from '../utils/validation';
 
 export default function Onboarding({ onComplete }) {
   const insets = useSafeAreaInsets();
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
 
-  const isFormValid =
-    NAME_REGEX.test(firstName.trim()) && EMAIL_REGEX.test(email.trim());
+  const isFormValid = isValidName(firstName) && isValidEmail(email);
 
   return (
     <KeyboardAvoidingView
@@ -68,7 +65,9 @@ export default function Onboarding({ onComplete }) {
           <Pressable
             style={[styles.button, !isFormValid && styles.buttonDisabled]}
             disabled={!isFormValid}
-            onPress={onComplete}
+            onPress={() =>
+              onComplete({ firstName: firstName.trim(), email: email.trim() })
+            }
             accessibilityRole="button"
           >
             <Text style={styles.buttonText}>Next</Text>
