@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
@@ -7,38 +7,68 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import OnboardingScreen from './screens/Onboarding';
 import ProfileScreen from './screens/Profile';
 import SplashScreen from './screens/SplashScreen';
-
-const ONBOARDING_KEY = 'isOnboardingCompleted';
+import {
+  EMPTY_PROFILE,
+  clearSession,
+  loadSession,
+  saveOnboardingCompleted,
+  saveProfile,
+} from './utils/storage';
 
 const Stack = createNativeStackNavigator();
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isOnboardingCompleted, setIsOnboardingCompleted] = useState(false);
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
 
-  // Read the saved value when the app starts
   useEffect(() => {
-    const loadOnboardingStatus = async () => {
+    const restoreSession = async () => {
       try {
-        const value = await AsyncStorage.getItem(ONBOARDING_KEY);
-        setIsOnboardingCompleted(value === 'true');
+        const session = await loadSession();
+        setProfile(session.profile);
+        setIsOnboardingCompleted(session.isOnboardingCompleted);
       } catch (error) {
-        console.warn('Could not read the onboarding status', error);
+        console.warn('Could not read the saved data', error);
       } finally {
         setIsLoading(false);
       }
     };
 
-    loadOnboardingStatus();
+    restoreSession();
   }, []);
 
-  const completeOnboarding = async () => {
+  const completeOnboarding = async ({ firstName, email }) => {
+    const newProfile = { ...EMPTY_PROFILE, firstName, email };
     try {
-      await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
+      await saveProfile(newProfile);
+      await saveOnboardingCompleted();
     } catch (error) {
-      console.warn('Could not save the onboarding status', error);
+      console.warn('Could not save the onboarding data', error);
     }
+    setProfile(newProfile);
     setIsOnboardingCompleted(true);
+  };
+
+  const updateProfile = async (changes) => {
+    try {
+      setProfile(await saveProfile(changes, profile.avatar));
+      Alert.alert('Changes saved', 'Your profile has been updated.');
+    } catch (error) {
+      console.warn('Could not save the profile', error);
+      Alert.alert('Error', 'Your changes could not be saved.');
+    }
+  };
+
+  const logOut = async () => {
+    try {
+      await clearSession(profile.avatar);
+      setProfile(EMPTY_PROFILE);
+      setIsOnboardingCompleted(false);
+    } catch (error) {
+      console.warn('Could not clear the saved data', error);
+      Alert.alert('Error', 'Could not log out. Please try again.');
+    }
   };
 
   if (isLoading) {
@@ -50,7 +80,15 @@ export default function App() {
       <NavigationContainer>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {isOnboardingCompleted ? (
-            <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="Profile">
+              {() => (
+                <ProfileScreen
+                  profile={profile}
+                  onSave={updateProfile}
+                  onLogOut={logOut}
+                />
+              )}
+            </Stack.Screen>
           ) : (
             <Stack.Screen name="Onboarding">
               {() => <OnboardingScreen onComplete={completeOnboarding} />}
