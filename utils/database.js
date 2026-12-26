@@ -44,3 +44,21 @@ export const saveMenuItems = async (items) => {
     }
   });
 };
+
+export const filterMenuItems = async ({ query, categories }) => {
+  const database = await getDatabase();
+  const escapedQuery = query.trim().replace(/[\\%_]/g, '\\$&');
+  const conditions = ["name LIKE ? ESCAPE '\\'"];
+  const params = [`%${escapedQuery}%`];
+
+  if (categories.length > 0) {
+    const placeholders = categories.map(() => '?').join(', ');
+    conditions.push(`category IN (${placeholders})`);
+    params.push(...categories);
+  }
+
+  return database.getAllAsync(
+    `SELECT * FROM menu WHERE ${conditions.join(' AND ')} ORDER BY id`,
+    params
+  );
+};

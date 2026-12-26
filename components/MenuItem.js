@@ -28,6 +28,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 16,
     paddingVertical: 16,
+    paddingHorizontal: 20,
   },
   details: { flex: 1 },
   name: { ...typography.cardTitle, color: '#000000' },
