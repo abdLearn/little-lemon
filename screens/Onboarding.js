@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const NAME_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function Onboarding() {
+export default function Onboarding({ onComplete }) {
   const insets = useSafeAreaInsets();
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
@@ -68,7 +68,7 @@ export default function Onboarding() {
           <Pressable
             style={[styles.button, !isFormValid && styles.buttonDisabled]}
             disabled={!isFormValid}
-            onPress={() => {}}
+            onPress={onComplete}
             accessibilityRole="button"
           >
             <Text style={styles.buttonText}>Next</Text>
